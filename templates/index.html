@@ -1,0 +1,178 @@
+<!doctype html>
+<html>
+  <head>
+    <title>OCR Web App</title>
+    <style>
+      body {
+        font-family: Arial;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #4caf50;
+      }
+      .user-info {
+        color: #555;
+      }
+      .logout-btn {
+        background: #f44336;
+        color: white;
+        padding: 8px 16px;
+        text-decoration: none;
+        border-radius: 5px;
+      }
+      .logout-btn:hover {
+        background: #d32f2f;
+      }
+      .container {
+        border: 2px solid #ddd;
+        padding: 30px;
+        border-radius: 10px;
+        margin-top: 20px;
+      }
+      h1 {
+        color: #333;
+        margin-top: 0;
+      }
+      .form-group {
+        margin: 20px 0;
+      }
+      input[type="file"] {
+        padding: 10px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      button {
+        background: #4caf50;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      button:hover {
+        background: #45a049;
+      }
+      .upload-area {
+        border: 2px dashed #ccc;
+        padding: 40px;
+        text-align: center;
+        margin: 20px 0;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .upload-area:hover {
+        border-color: #4caf50;
+      }
+      #preview {
+        max-width: 300px;
+        margin: 20px auto;
+        display: none;
+      }
+      #preview img {
+        max-width: 100%;
+        border-radius: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div>
+        <h1>📷 OCR Image to Text Converter</h1>
+        <div class="user-info">👤 Welcome, {{ username }}!</div>
+      </div>
+      <a href="/logout" class="logout-btn">🚪 Logout</a>
+    </div>
+
+    <div class="container">
+      <p>Upload an image (JPG, PNG) to extract text from it</p>
+
+      <form
+        action="/upload"
+        method="POST"
+        enctype="multipart/form-data"
+        id="uploadForm"
+      >
+        <div
+          class="upload-area"
+          onclick="document.getElementById('imageInput').click()"
+        >
+          <h3>📁 Click to select image or drag & drop</h3>
+          <p>Supported formats: JPG, PNG, BMP, GIF, TIFF</p>
+          <input
+            type="file"
+            id="imageInput"
+            name="image"
+            accept="image/*"
+            required
+            style="display: none"
+            onchange="previewImage(event)"
+          />
+        </div>
+
+        <div id="preview">
+          <h4>Preview:</h4>
+          <img id="previewImage" src="#" alt="Preview" />
+        </div>
+
+        <div class="form-group">
+          <button type="submit">🔍 Convert to Text</button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      function previewImage(event) {
+        const input = event.target;
+        const preview = document.getElementById("preview");
+        const previewImage = document.getElementById("previewImage");
+
+        if (input.files && input.files[0]) {
+          const reader = new FileReader();
+
+          reader.onload = function (e) {
+            previewImage.src = e.target.result;
+            preview.style.display = "block";
+          };
+
+          reader.readAsDataURL(input.files[0]);
+        }
+      }
+
+      // Drag and drop functionality
+      const uploadArea = document.querySelector(".upload-area");
+
+      uploadArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = "#4CAF50";
+        uploadArea.style.backgroundColor = "#f0f9f0";
+      });
+
+      uploadArea.addEventListener("dragleave", (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = "#ccc";
+        uploadArea.style.backgroundColor = "";
+      });
+
+      uploadArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = "#ccc";
+        uploadArea.style.backgroundColor = "";
+
+        const fileInput = document.getElementById("imageInput");
+        fileInput.files = e.dataTransfer.files;
+
+        // Trigger preview
+        const event = new Event("change");
+        fileInput.dispatchEvent(event);
+      });
+    </script>
+  </body>
+</html>
